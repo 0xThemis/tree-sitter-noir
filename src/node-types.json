@@ -1854,11 +1854,6 @@
     }
   },
   {
-    "type": "inner_doc_comment_marker",
-    "named": true,
-    "fields": {}
-  },
-  {
     "type": "lambda_expression",
     "named": true,
     "fields": {
@@ -2466,11 +2461,6 @@
         ]
       }
     }
-  },
-  {
-    "type": "outer_doc_comment_marker",
-    "named": true,
-    "fields": {}
   },
   {
     "type": "parameter",
@@ -4660,6 +4650,10 @@
     "named": false
   },
   {
+    "type": "inner_doc_comment_marker",
+    "named": true
+  },
+  {
     "type": "integer_literal",
     "named": true
   },
@@ -4682,6 +4676,10 @@
   {
     "type": "mut",
     "named": false
+  },
+  {
+    "type": "outer_doc_comment_marker",
+    "named": true
   },
   {
     "type": "pub",

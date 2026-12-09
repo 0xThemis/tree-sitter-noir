@@ -906,8 +906,10 @@ module.exports = grammar({
         ),
       ),
 
-    _outer_doc_marker: () => token.immediate(prec(2, '/')),
-    _inner_doc_marker: () => token.immediate(prec(2, '!')),
+    // Regexes rather than strings, so that the marker nodes are not matched by
+    // the anonymous `"/"` and `"!"` operator patterns in highlights.scm.
+    _outer_doc_marker: () => token.immediate(prec(2, /\//)),
+    _inner_doc_marker: () => token.immediate(prec(2, /!/)),
 
     // Includes the trailing newline so that the combined markdown injection
     // sees one line per doc comment.
