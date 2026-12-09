@@ -458,7 +458,7 @@ module.exports = grammar({
       seq(
         field('path', choice($._type_identifier, $.crate, $.super, $.scoped_type_identifier)),
         '::',
-        field('name', $._type_identifier),
+        field('name', choice($._type_identifier, $.super)),
       ),
 
     // Greedy: `-> Foo<T>` after a lambda is always a generic type.
@@ -629,7 +629,7 @@ module.exports = grammar({
       seq(
         optional(field('path', $._expr_path)),
         '::',
-        field('name', $.identifier),
+        field('name', choice($.identifier, $.super)),
       ),
 
     // `Foo::<T>`, `foo::bar::<T>`

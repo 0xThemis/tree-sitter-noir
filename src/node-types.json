@@ -2935,6 +2935,10 @@
           {
             "type": "identifier",
             "named": true
+          },
+          {
+            "type": "super",
+            "named": true
           }
         ]
       },
@@ -2978,6 +2982,10 @@
         "multiple": false,
         "required": true,
         "types": [
+          {
+            "type": "super",
+            "named": true
+          },
           {
             "type": "type_identifier",
             "named": true

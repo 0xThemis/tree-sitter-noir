@@ -387,3 +387,43 @@ fn f() {}
     (identifier)
     (parameters)
     (block)))
+
+============================================================
+super chains in paths
+============================================================
+
+use super::super::foo;
+fn f() {
+    super::super::bar();
+    let x: super::super::Foo = 1;
+}
+
+------------------------------------------------------------
+
+(source_file
+  (use_declaration
+    (scoped_identifier
+      (scoped_identifier
+        (super)
+        (super))
+      (identifier)))
+  (function_item
+    (identifier)
+    (parameters)
+    (block
+      (expression_statement
+        (call_expression
+          (scoped_identifier
+            (scoped_identifier
+              (super)
+              (super))
+            (identifier))
+          (arguments)))
+      (let_statement
+        (identifier)
+        (scoped_type_identifier
+          (scoped_type_identifier
+            (super)
+            (super))
+          (type_identifier))
+        (integer_literal)))))

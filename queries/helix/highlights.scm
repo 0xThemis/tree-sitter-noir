@@ -39,19 +39,33 @@
 (mod_item name: (identifier) @namespace)
 (scoped_identifier path: (identifier) @namespace)
 (scoped_type_identifier path: (type_identifier) @namespace)
+(scoped_type_identifier path: (scoped_type_identifier name: (type_identifier) @namespace))
 (use_list (identifier) @namespace)
 (scoped_use_list path: (identifier) @namespace)
 (use_as_clause alias: (identifier) @namespace)
 (use_declaration argument: (identifier) @namespace)
-(crate) @namespace
-(super) @namespace
+(scoped_identifier name: (identifier) @namespace)
+[(crate) (super)] @keyword
+((identifier) @keyword
+  (#eq? @keyword "dep"))
 
 ; Capitalized path segments are types, not modules.
 ((scoped_identifier path: (identifier) @type)
   (#match? @type "^[A-Z]"))
 ((scoped_identifier path: (identifier) @type.builtin)
   (#match? @type.builtin "^(Field|bool|str|fmtstr|u(1|8|16|32|64|128)|i(8|16|32|64))$"))
-(scoped_type_identifier path: (type_identifier) @type)
+((scoped_type_identifier path: (type_identifier) @type)
+  (#match? @type "^[A-Z]"))
+((scoped_type_identifier path: (scoped_type_identifier name: (type_identifier) @type))
+  (#match? @type "^[A-Z]"))
+((scoped_type_identifier path: (type_identifier) @type.builtin)
+  (#match? @type.builtin "^(Field|bool|str|fmtstr|u(1|8|16|32|64|128)|i(8|16|32|64))$"))
+
+; The last segment of a path is not a module: restore the rules for it.
+((scoped_identifier name: (identifier) @constructor)
+  (#match? @constructor "^[A-Z]"))
+((scoped_identifier name: (identifier) @constant)
+  (#match? @constant "^[A-Z][A-Z0-9_]+$"))
 
 ; -------
 ; Functions
