@@ -1,0 +1,520 @@
+============================================================
+struct literal is not allowed in conditions
+============================================================
+
+fn f() {
+    if x == y { z } else { w }
+    for i in 0..n { s }
+    while x { y }
+    match v { A => 1, }
+    let p = Foo { a, b: 1 };
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_item
+    (identifier)
+    (parameters)
+    (block
+      (expression_statement
+        (if_expression
+          (binary_expression
+            (identifier)
+            (identifier))
+          (block
+            (identifier))
+          (else_clause
+            (block
+              (identifier)))))
+      (expression_statement
+        (for_expression
+          (identifier)
+          (range_expression
+            (integer_literal)
+            (identifier))
+          (block
+            (identifier))))
+      (expression_statement
+        (while_expression
+          (identifier)
+          (block
+            (identifier))))
+      (expression_statement
+        (match_expression
+          (identifier)
+          (match_block
+            (match_arm
+              (identifier)
+              (integer_literal)))))
+      (let_statement
+        (identifier)
+        (struct_expression
+          (type_identifier)
+          (field_initializer_list
+            (shorthand_field_initializer
+              (identifier))
+            (field_initializer
+              (identifier)
+              (integer_literal))))))))
+
+============================================================
+cast does not take generics
+============================================================
+
+fn f() {
+    let a = x as u8 < 3;
+    let b = y as Field;
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_item
+    (identifier)
+    (parameters)
+    (block
+      (let_statement
+        (identifier)
+        (binary_expression
+          (cast_expression
+            (identifier)
+            (type_identifier))
+          (integer_literal)))
+      (let_statement
+        (identifier)
+        (cast_expression
+          (identifier)
+          (type_identifier))))))
+
+============================================================
+calls, methods, turbofish and fields
+============================================================
+
+fn f() {
+    foo::<T>(1);
+    a.b.0.method::<U>(c)[2];
+    Foo::<T>::new();
+    <T as Default>::default();
+    <T>::zero();
+    ::foo::bar();
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_item
+    (identifier)
+    (parameters)
+    (block
+      (expression_statement
+        (call_expression
+          (generic_path
+            (identifier)
+            (type_arguments
+              (type_identifier)))
+          (arguments
+            (integer_literal))))
+      (expression_statement
+        (index_expression
+          (method_call_expression
+            (field_expression
+              (field_expression
+                (identifier)
+                (identifier))
+              (integer_literal))
+            (identifier)
+            (turbofish
+              (type_arguments
+                (type_identifier)))
+            (arguments
+              (identifier)))
+          (integer_literal)))
+      (expression_statement
+        (call_expression
+          (scoped_identifier
+            (generic_path
+              (identifier)
+              (type_arguments
+                (type_identifier)))
+            (identifier))
+          (arguments)))
+      (expression_statement
+        (call_expression
+          (qualified_path
+            (type_identifier)
+            (type_identifier)
+            (identifier))
+          (arguments)))
+      (expression_statement
+        (call_expression
+          (qualified_path
+            (type_identifier)
+            (identifier))
+          (arguments)))
+      (expression_statement
+        (call_expression
+          (scoped_identifier
+            (scoped_identifier
+              (identifier))
+            (identifier))
+          (arguments))))))
+
+============================================================
+operators and precedence
+============================================================
+
+fn f() {
+    let a = !x + -y * *z as u32 == w | v & u ^ t << 1;
+    x += 1;
+    x <<= 2;
+    r = &mut s;
+    q = &t;
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_item
+    (identifier)
+    (parameters)
+    (block
+      (let_statement
+        (identifier)
+        (binary_expression
+          (binary_expression
+            (unary_expression
+              (identifier))
+            (binary_expression
+              (unary_expression
+                (identifier))
+              (cast_expression
+                (unary_expression
+                  (identifier))
+                (type_identifier))))
+          (binary_expression
+            (identifier)
+            (binary_expression
+              (identifier)
+              (binary_expression
+                (identifier)
+                (binary_expression
+                  (identifier)
+                  (integer_literal)))))))
+      (expression_statement
+        (compound_assignment_expression
+          (identifier)
+          (integer_literal)))
+      (expression_statement
+        (compound_assignment_expression
+          (identifier)
+          (integer_literal)))
+      (expression_statement
+        (assignment_expression
+          (identifier)
+          (reference_expression
+            (identifier))))
+      (expression_statement
+        (assignment_expression
+          (identifier)
+          (reference_expression
+            (identifier)))))))
+
+============================================================
+lambdas
+============================================================
+
+fn f() {
+    let a = |x, y: u32| x + y;
+    let b = unconstrained || -> Field { 1 };
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_item
+    (identifier)
+    (parameters)
+    (block
+      (let_statement
+        (identifier)
+        (lambda_expression
+          (lambda_parameters
+            (lambda_parameter
+              (identifier))
+            (lambda_parameter
+              (identifier)
+              (type_identifier)))
+          (binary_expression
+            (identifier)
+            (identifier))))
+      (let_statement
+        (identifier)
+        (lambda_expression
+          (lambda_parameters)
+          (type_identifier)
+          (block
+            (integer_literal)))))))
+
+============================================================
+match arms
+============================================================
+
+fn f() {
+    match x {
+        Foo::A => 1,
+        Foo::B(y) => {
+            y
+        }
+        Foo::C(_) => 3
+    }
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_item
+    (identifier)
+    (parameters)
+    (block
+      (expression_statement
+        (match_expression
+          (identifier)
+          (match_block
+            (match_arm
+              (scoped_identifier
+                (identifier)
+                (identifier))
+              (integer_literal))
+            (match_arm_with_block
+              (call_expression
+                (scoped_identifier
+                  (identifier)
+                  (identifier))
+                (arguments
+                  (identifier)))
+              (block
+                (identifier)))
+            (match_arm
+              (call_expression
+                (scoped_identifier
+                  (identifier)
+                  (identifier))
+                (arguments
+                  (identifier)))
+              (integer_literal))))))))
+
+============================================================
+literals
+============================================================
+
+fn f() {
+    let a = 0xFF_u32;
+    let b = 10Field;
+    let c = true;
+    let d = "a\n\"b";
+    let e = r#"raw "q" str"#;
+    let g = f"x = {x} {{}}";
+    let h = @[1, 2];
+    let i = [0; 4];
+    let j = (1, 2);
+    let k = ();
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_item
+    (identifier)
+    (parameters)
+    (block
+      (let_statement
+        (identifier)
+        (integer_literal))
+      (let_statement
+        (identifier)
+        (integer_literal))
+      (let_statement
+        (identifier)
+        (boolean_literal))
+      (let_statement
+        (identifier)
+        (string_literal
+          (string_content)
+          (escape_sequence)
+          (escape_sequence)
+          (string_content)))
+      (let_statement
+        (identifier)
+        (raw_string_literal))
+      (let_statement
+        (identifier)
+        (fmt_string_literal
+          (fmt_string_content)
+          (fmt_interpolation
+            (identifier))
+          (fmt_string_content)
+          (fmt_string_content)
+          (fmt_string_content)))
+      (let_statement
+        (identifier)
+        (vector_expression
+          (integer_literal)
+          (integer_literal)))
+      (let_statement
+        (identifier)
+        (array_expression
+          (integer_literal)
+          (integer_literal)))
+      (let_statement
+        (identifier)
+        (tuple_expression
+          (integer_literal)
+          (integer_literal)))
+      (let_statement
+        (identifier)
+        (unit_expression)))))
+
+============================================================
+macros and quote
+============================================================
+
+fn f() {
+    let a = quote { assert( };
+    let b = quote { $x + $(y) };
+    foo!(bar);
+    std::meta::unquote!(quote { 1 });
+    comptime { x };
+    unsafe { y };
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_item
+    (identifier)
+    (parameters)
+    (block
+      (let_statement
+        (identifier)
+        (quote_expression
+          (token_tree)))
+      (let_statement
+        (identifier)
+        (quote_expression
+          (token_tree
+            (identifier)
+            (identifier))))
+      (expression_statement
+        (call_expression
+          (identifier)
+          (arguments
+            (identifier))))
+      (expression_statement
+        (call_expression
+          (scoped_identifier
+            (scoped_identifier
+              (identifier)
+              (identifier))
+            (identifier))
+          (arguments
+            (quote_expression
+              (token_tree
+                (integer_literal))))))
+      (expression_statement
+        (comptime_block
+          (block
+            (identifier))))
+      (empty_statement)
+      (expression_statement
+        (unsafe_block
+          (block
+            (identifier))))
+      (empty_statement))))
+
+============================================================
+statements
+============================================================
+
+fn f() {
+    let mut (a, b) = t;
+    let Foo { x, y: z } = foo;
+    comptime let c = 1;
+    comptime for i in 0..=3 {}
+    assert(a == b, "msg");
+    assert_eq(a, b);
+    loop { break; }
+    return;
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_item
+    (identifier)
+    (parameters)
+    (block
+      (let_statement
+        (mut_pattern
+          (tuple_pattern
+            (identifier)
+            (identifier)))
+        (identifier))
+      (let_statement
+        (struct_pattern
+          (type_identifier)
+          (shorthand_field_pattern
+            (identifier))
+          (field_pattern
+            (identifier)
+            (identifier)))
+        (identifier))
+      (let_statement
+        (identifier)
+        (integer_literal))
+      (expression_statement
+        (for_expression
+          (identifier)
+          (range_expression
+            (integer_literal)
+            (integer_literal))
+          (block)))
+      (expression_statement
+        (constrain_expression
+          (arguments
+            (binary_expression
+              (identifier)
+              (identifier))
+            (string_literal
+              (string_content)))))
+      (expression_statement
+        (constrain_expression
+          (arguments
+            (identifier)
+            (identifier))))
+      (expression_statement
+        (loop_expression
+          (block
+            (expression_statement
+              (break_expression)))))
+      (expression_statement
+        (return_expression)))))
+
+============================================================
+comments
+============================================================
+
+/// doc
+//! inner
+fn f() { /* a /* nested */ b */ }
+
+------------------------------------------------------------
+
+(source_file
+  (line_comment)
+  (line_comment)
+  (function_item
+    (identifier)
+    (parameters)
+    (block
+      (block_comment))))

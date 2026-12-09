@@ -1,0 +1,389 @@
+============================================================
+function with visibility on params and return
+============================================================
+
+fn main(x: Field, y: pub Field) -> pub Field {
+    x + y
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_item
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (type_identifier))
+      (parameter
+        (identifier)
+        (data_visibility)
+        (type_identifier)))
+    (data_visibility)
+    (type_identifier)
+    (block
+      (binary_expression
+        (identifier)
+        (identifier)))))
+
+============================================================
+databus visibility
+============================================================
+
+fn main(a: call_data(0) [u32; 4], b: return_data u32) {}
+
+------------------------------------------------------------
+
+(source_file
+  (function_item
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (data_visibility
+          (integer_literal))
+        (array_type
+          (type_identifier)
+          (integer_literal)))
+      (parameter
+        (identifier)
+        (data_visibility)
+        (type_identifier)))
+    (block)))
+
+============================================================
+modifiers and generics
+============================================================
+
+pub(crate) unconstrained fn foo<T, let N: u32>(self, x: [T; N + 1]) -> T where T: Eq + Default, {
+    x[0]
+}
+
+------------------------------------------------------------
+
+(source_file
+  (function_item
+    (visibility_modifier
+      (crate))
+    (identifier)
+    (generic_parameters
+      (type_parameter
+        (type_identifier))
+      (numeric_generic
+        (identifier)
+        (type_identifier)))
+    (parameters
+      (self_parameter
+        (self))
+      (parameter
+        (identifier)
+        (array_type
+          (type_identifier)
+          (type_binary_expression
+            (type_identifier)
+            (integer_literal)))))
+    (type_identifier)
+    (where_clause
+      (where_predicate
+        (type_identifier)
+        (type_identifier)
+        (type_identifier)))
+    (block
+      (index_expression
+        (identifier)
+        (integer_literal)))))
+
+============================================================
+self parameters
+============================================================
+
+impl Foo {
+    fn a(self) {}
+    fn b(&self) {}
+    fn c(&mut self, x: u32) {}
+    fn d(mut self: Self) {}
+}
+
+------------------------------------------------------------
+
+(source_file
+  (impl_item
+    (type_identifier)
+    (declaration_list
+      (function_item
+        (identifier)
+        (parameters
+          (self_parameter
+            (self)))
+        (block))
+      (function_item
+        (identifier)
+        (parameters
+          (self_parameter
+            (self)))
+        (block))
+      (function_item
+        (identifier)
+        (parameters
+          (self_parameter
+            (self))
+          (parameter
+            (identifier)
+            (type_identifier)))
+        (block))
+      (function_item
+        (identifier)
+        (parameters
+          (self_parameter
+            (self)
+            (type_identifier)))
+        (block)))))
+
+============================================================
+struct, unit struct and enum
+============================================================
+
+struct Foo<T> {
+    pub a: T,
+    b: [Field; 2],
+}
+struct Unit;
+enum E<T> {
+    A,
+    B(T, u32),
+}
+
+------------------------------------------------------------
+
+(source_file
+  (struct_item
+    (type_identifier)
+    (generic_parameters
+      (type_parameter
+        (type_identifier)))
+    (field_declaration_list
+      (field_declaration
+        (visibility_modifier)
+        (identifier)
+        (type_identifier))
+      (field_declaration
+        (identifier)
+        (array_type
+          (type_identifier)
+          (integer_literal)))))
+  (struct_item
+    (type_identifier))
+  (enum_item
+    (type_identifier)
+    (generic_parameters
+      (type_parameter
+        (type_identifier)))
+    (enum_variant_list
+      (enum_variant
+        (identifier))
+      (enum_variant
+        (identifier)
+        (variant_parameters
+          (type_identifier)
+          (type_identifier))))))
+
+============================================================
+trait and impls
+============================================================
+
+trait Foo<T>: Bar + Baz<T> where T: Eq {
+    type Out;
+    let N: u32;
+    fn f(self) -> Self::Out;
+    fn g(self) {}
+}
+impl<T> Foo<T> for Bar<T> {
+    type Out = T;
+    let N: u32 = 3;
+    fn f(self) -> T { self.0 }
+}
+
+------------------------------------------------------------
+
+(source_file
+  (trait_item
+    (type_identifier)
+    (generic_parameters
+      (type_parameter
+        (type_identifier)))
+    (trait_bounds
+      (type_identifier)
+      (generic_type
+        (type_identifier)
+        (type_arguments
+          (type_identifier))))
+    (where_clause
+      (where_predicate
+        (type_identifier)
+        (type_identifier)))
+    (declaration_list
+      (type_item
+        (type_identifier))
+      (associated_constant
+        (identifier)
+        (type_identifier))
+      (function_item
+        (identifier)
+        (parameters
+          (self_parameter
+            (self)))
+        (scoped_type_identifier
+          (type_identifier)
+          (type_identifier)))
+      (function_item
+        (identifier)
+        (parameters
+          (self_parameter
+            (self)))
+        (block))))
+  (impl_item
+    (generic_parameters
+      (type_parameter
+        (type_identifier)))
+    (generic_type
+      (type_identifier)
+      (type_arguments
+        (type_identifier)))
+    (generic_type
+      (type_identifier)
+      (type_arguments
+        (type_identifier)))
+    (declaration_list
+      (type_item
+        (type_identifier)
+        (type_identifier))
+      (associated_constant
+        (identifier)
+        (type_identifier)
+        (integer_literal))
+      (function_item
+        (identifier)
+        (parameters
+          (self_parameter
+            (self)))
+        (type_identifier)
+        (block
+          (field_expression
+            (self)
+            (integer_literal)))))))
+
+============================================================
+globals, aliases, mods, uses
+============================================================
+
+global N: u32 = 3;
+pub comptime global MESSAGE: str<2> = "hi";
+type Double<let N: u32>: u32 = N * 2;
+type Alias<T> = Foo<T>;
+mod foo;
+mod bar { fn f() {} }
+use std::hash::{Hash, poseidon2::Poseidon2 as P};
+pub use crate::foo::bar;
+
+------------------------------------------------------------
+
+(source_file
+  (global_item
+    (identifier)
+    (type_identifier)
+    (integer_literal))
+  (global_item
+    (visibility_modifier)
+    (identifier)
+    (generic_type
+      (type_identifier)
+      (type_arguments
+        (integer_literal)))
+    (string_literal
+      (string_content)))
+  (type_item
+    (type_identifier)
+    (generic_parameters
+      (numeric_generic
+        (identifier)
+        (type_identifier)))
+    (type_identifier)
+    (type_binary_expression
+      (type_identifier)
+      (integer_literal)))
+  (type_item
+    (type_identifier)
+    (generic_parameters
+      (type_parameter
+        (type_identifier)))
+    (generic_type
+      (type_identifier)
+      (type_arguments
+        (type_identifier))))
+  (mod_item
+    (identifier))
+  (mod_item
+    (identifier)
+    (mod_body
+      (function_item
+        (identifier)
+        (parameters)
+        (block))))
+  (use_declaration
+    (scoped_use_list
+      (scoped_identifier
+        (identifier)
+        (identifier))
+      (use_list
+        (identifier)
+        (use_as_clause
+          (scoped_identifier
+            (identifier)
+            (identifier))
+          (identifier)))))
+  (use_declaration
+    (visibility_modifier)
+    (scoped_identifier
+      (scoped_identifier
+        (crate)
+        (identifier))
+      (identifier))))
+
+============================================================
+attributes
+============================================================
+
+#![allow(dead_code)]
+#[test(should_fail_with = "boom")]
+#[oracle(foo)]
+#['nargo_doc_primitive array]
+fn f() {}
+
+------------------------------------------------------------
+
+(source_file
+  (attribute_item
+    (attribute
+      (identifier)
+      (token_tree
+        (identifier))))
+  (attribute_item
+    (attribute
+      (identifier)
+      (token_tree
+        (identifier)
+        (string_literal
+          (string_content)))))
+  (attribute_item
+    (attribute
+      (identifier)
+      (token_tree
+        (identifier))))
+  (attribute_item
+    (tag_attribute
+      (identifier)
+      (identifier)))
+  (function_item
+    (identifier)
+    (parameters)
+    (block)))
