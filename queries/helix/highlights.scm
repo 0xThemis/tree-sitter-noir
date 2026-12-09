@@ -115,8 +115,23 @@
 ; Attributes
 ; -------
 
-(attribute path: (_) @attribute)
-(tag_attribute) @attribute
+; The whole attribute gets a base color; inner tokens without their own theme
+; style (identifiers, brackets) inherit it.
+(attribute_item) @attribute
+
+; Attribute name, e.g. `test`, `oracle`, `my_lib::my_macro`.
+(attribute path: (identifier) @function.macro)
+(attribute path: (scoped_identifier name: (identifier) @function.macro))
+
+; Arguments, e.g. `should_fail_with` in `#[test(should_fail_with = "...")]`.
+(attribute arguments: (token_tree (identifier) @variable.parameter))
+
+; `#[derive(Eq, Hash)]` lists trait names.
+((attribute
+   path: (identifier) @_derive
+   arguments: (token_tree (identifier) @type))
+  (#eq? @_derive "derive"))
+
 (attribute_item "#" @punctuation.special)
 (attribute_item "!" @punctuation.special)
 
