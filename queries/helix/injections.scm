@@ -1,5 +1,6 @@
-((line_comment) @injection.content
+([(line_comment !doc) (block_comment)] @injection.content
   (#set! injection.language "comment"))
 
-((block_comment) @injection.content
-  (#set! injection.language "comment"))
+((doc_comment) @injection.content
+  (#set! injection.language "markdown")
+  (#set! injection.combined))

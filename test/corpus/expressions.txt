@@ -511,10 +511,43 @@ fn f() { /* a /* nested */ b */ }
 ------------------------------------------------------------
 
 (source_file
-  (line_comment)
-  (line_comment)
+  (line_comment
+    (outer_doc_comment_marker)
+    (doc_comment))
+  (line_comment
+    (inner_doc_comment_marker)
+    (doc_comment))
   (function_item
     (identifier)
     (parameters)
     (block
       (block_comment))))
+
+============================================================
+line comment kinds
+============================================================
+
+// plain
+///
+//// four slashes
+//
+fn f() {} // trailing
+/// at eof
+
+------------------------------------------------------------
+
+(source_file
+  (line_comment)
+  (line_comment
+    (outer_doc_comment_marker)
+    (doc_comment))
+  (line_comment)
+  (line_comment)
+  (function_item
+    (identifier)
+    (parameters)
+    (block))
+  (line_comment)
+  (line_comment
+    (outer_doc_comment_marker)
+    (doc_comment)))

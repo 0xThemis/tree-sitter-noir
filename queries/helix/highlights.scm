@@ -155,8 +155,8 @@
 (line_comment) @comment.line
 (block_comment) @comment.block
 
-((line_comment) @comment.line.documentation
-  (#match? @comment.line.documentation "^//(/[^/]|/$|!)"))
+(line_comment (outer_doc_comment_marker)) @comment.line.documentation
+(line_comment (inner_doc_comment_marker)) @comment.line.documentation
 ((block_comment) @comment.block.documentation
   (#match? @comment.block.documentation "^/\\*(\\*[^*/]|!)"))
 

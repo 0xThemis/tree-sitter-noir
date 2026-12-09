@@ -883,6 +883,34 @@ module.exports = grammar({
 
     identifier: ($) => /[a-zA-Z_][a-zA-Z0-9_]*/,
 
-    line_comment: ($) => token(seq('//', /[^\n]*/)),
+    // `//` followed by one of:
+    //  - another `/` (`////...`): a regular comment, not a doc comment
+    //  - `/` or `!`: an outer or inner doc comment, with markdown content
+    //  - anything else: a regular comment
+    // The whole rule is made of immediate tokens, so the comment never
+    // swallows the following line.
+    line_comment: ($) =>
+      seq(
+        '//',
+        choice(
+          token.immediate(prec(2, /\/\/[^\n]*/)),
+          seq(
+            field('outer', alias($._outer_doc_marker, $.outer_doc_comment_marker)),
+            field('doc', alias($._line_doc_content, $.doc_comment)),
+          ),
+          seq(
+            field('inner', alias($._inner_doc_marker, $.inner_doc_comment_marker)),
+            field('doc', alias($._line_doc_content, $.doc_comment)),
+          ),
+          token.immediate(prec(1, /[^\n]*/)),
+        ),
+      ),
+
+    _outer_doc_marker: () => token.immediate(prec(2, '/')),
+    _inner_doc_marker: () => token.immediate(prec(2, '!')),
+
+    // Includes the trailing newline so that the combined markdown injection
+    // sees one line per doc comment.
+    _line_doc_content: () => token.immediate(/[^\n]*\n?/),
   },
 });
