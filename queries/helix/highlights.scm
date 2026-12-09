@@ -170,16 +170,19 @@
   "trait"
   "type"
   "impl"
-  "mod"
-  "contract"
   "global"
   "let"
 ] @keyword.storage.type
 
 "fn" @keyword.function
 
+; Item visibility and modules are colored like in Rust; `pub` on parameters and
+; return types marks public circuit inputs/outputs and keeps the modifier color.
+(visibility_modifier "pub" @keyword)
+["mod" "contract"] @keyword
+(mod_item ["mod" "contract"] @keyword.control.import !body)
+
 [
-  "pub"
   "mut"
   "comptime"
   "unconstrained"
@@ -187,6 +190,8 @@
   "return_data"
   "call_data"
 ] @keyword.storage.modifier
+
+(data_visibility "pub" @keyword.storage.modifier)
 
 [
   "unsafe"
