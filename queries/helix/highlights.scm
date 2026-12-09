@@ -129,16 +129,16 @@
 ; Attributes
 ; -------
 
-; The whole attribute gets a base color; inner tokens without their own theme
-; style (identifiers, brackets) inherit it.
-(attribute_item) @attribute
+; Inner attributes `#![...]` are colored as a whole, like in Rust.
+(attribute_item "!") @attribute
+(tag_attribute) @attribute
 
 ; Attribute name, e.g. `test`, `oracle`, `my_lib::my_macro`.
 (attribute path: (identifier) @function.macro)
 (attribute path: (scoped_identifier name: (identifier) @function.macro))
 
 ; Arguments, e.g. `should_fail_with` in `#[test(should_fail_with = "...")]`.
-(attribute arguments: (token_tree (identifier) @variable.parameter))
+(attribute arguments: (token_tree (identifier) @function.macro))
 
 ; `#[derive(Eq, Hash)]` lists trait names.
 ((attribute
@@ -146,8 +146,7 @@
    arguments: (token_tree (identifier) @type))
   (#eq? @_derive "derive"))
 
-(attribute_item "#" @punctuation.special)
-(attribute_item "!" @punctuation.special)
+(attribute_item ["#" "!"] @punctuation.special)
 
 ; -------
 ; Comments
